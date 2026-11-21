@@ -6,6 +6,8 @@ PrusaKLoad works with two display layers at the same time: interactive popup dia
 
 No extra UI plugins or macros are required. PrusaKLoad emits standard Klipper `action:prompt_*` messages (`action:prompt_begin`, `action:prompt_text`, `action:prompt_button`, `action:prompt_footer_button`, `action:prompt_show`, and `action:prompt_end`), which Mainsail, Fluidd, and KlipperScreen render natively as modal dialogs.
 
+![Mainsail Web UI](https://raw.githubusercontent.com/weegeeday/PrusaKLoad/main/assets/mainsail-webui.gif)
+
 ### Dialogs Shown by PrusaKLoad
 
 | State | Dialog Title | Actions |

@@ -4,11 +4,15 @@ PrusaKLoad is a Klipper plugin that brings Prusa MK4S filament handling to Klipp
 
 ## How It Looks
 
-### Load and Purge Check (Mainsail, Fluidd, and KlipperScreen)
+### Mainsail Web UI
+
+![Mainsail Web UI](https://raw.githubusercontent.com/weegeeday/PrusaKLoad/main/assets/mainsail-webui.gif)
+
+### KlipperScreen: Load and Purge Check
 
 ![KlipperScreen Load Flow](https://raw.githubusercontent.com/weegeeday/PrusaKLoad/main/assets/klipperscreen-load.gif)
 
-### Pre-Print Material Mismatch and Swap
+### KlipperScreen: Pre-Print Material Mismatch and Swap
 
 ![KlipperScreen Material Mismatch Flow](https://raw.githubusercontent.com/weegeeday/PrusaKLoad/main/assets/klipperscreen-mismatch.gif)
 

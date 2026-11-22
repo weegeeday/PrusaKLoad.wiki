@@ -6,7 +6,7 @@ PrusaKLoad registers twelve G-code commands, exposes live status through `printe
 
 | Command | Parameters | Behavior |
 |---|---|---|
-| `PRUSA_KLOAD_STATUS` | None | Prints current `state`, `loaded_filament`, `target_filament`, `requested_filament`, and `filament_present` to the console. |
+| `PRUSA_KLOAD_STATUS` | None | Prints current `state`, `loaded_filament`, `target_filament`, `requested_filament`, `filament_present`, and `happy_hare` (`active`, `bypass`, or `none`) to the console. |
 | `PRUSA_KLOAD_GET_FILAMENT` | None | Prints `Loaded filament: <NAME or None>`. |
 | `PRUSA_KLOAD_SET_FILAMENT` | `MATERIAL=<name>` (optional) | Sets `loaded_filament` (resolved through aliases) and saves it without heating or extruding. Opens the material picker if `MATERIAL` is omitted. |
 | `PRUSA_KLOAD_CLEAR_FILAMENT` | None | Clears `loaded_filament` to `None` and saves state. |
@@ -18,6 +18,8 @@ PrusaKLoad registers twelve G-code commands, exposes live status through `printe
 | `PRUSA_KLOAD_MISMATCH_ACTION` | `ACTION=SWAP\|FORCE\|CANCEL` | Responds to the `MISMATCH_PROMPT` dialog. `SWAP` unloads, loads the requested material, and starts or resumes the print; `FORCE` starts or resumes immediately; `CANCEL` discards the pending print (and calls `CANCEL_PRINT` if paused via `PRUSA_KLOAD_CHECK`). |
 | `PRUSA_KLOAD_CHECK` | `MATERIAL=<name>` | Compares `MATERIAL` against `loaded_filament`. Passes silently on a match or empty string. On a mismatch during an active print, runs `PAUSE` and opens `MISMATCH_PROMPT`. |
 | `PRUSA_KLOAD_CANCEL` | None | Cancels any active load, unload, swap, or prompt, closes the UI dialog, cools down (`M104 S0`) if the nozzle was heated by PrusaKLoad, runs `CANCEL_PRINT` if a `PRINT_START` check paused a print, and returns to `IDLE`. |
+
+When `override_load_unload: True` (the default), `LOAD_FILAMENT` and `UNLOAD_FILAMENT` are also registered on `klippy:ready` as aliases for `PRUSA_KLOAD_LOAD` and `PRUSA_KLOAD_UNLOAD` (automatically passing through to Happy Hare when an active MMU is detected).
 
 ## Klipper Status Object (`printer.prusa_kload`)
 
@@ -32,6 +34,32 @@ Jinja2 macros, LCD menus, and Moonraker clients (`/printer/objects/query?prusa_k
 | `pending_filename` | string or `None` | SD card filename waiting on a mismatch decision or swap. |
 | `filament_present` | bool or `None` | Current filament sensor state. |
 | `materials` | list of strings | Ordered list of all registered canonical material names. |
+| `happy_hare_detected` | bool | `True` when Klipper's `mmu` object is detected and `happy_hare_compat` is enabled. |
+| `happy_hare_active` | bool | `True` when Happy Hare is enabled and not in bypass mode (`gate != -2`). |
+
+### Moonraker HTTP and WebSocket API
+
+Query only `loaded_filament` over HTTP:
+
+```bash
+curl "http://<printer-ip>:7125/printer/objects/query?prusa_kload=loaded_filament"
+```
+
+Query the full `prusa_kload` status object:
+
+```bash
+curl "http://<printer-ip>:7125/printer/objects/query?prusa_kload"
+```
+
+Over Moonraker WebSocket JSON-RPC, call `printer.objects.query` (or `printer.objects.subscribe` for live updates) with:
+
+```json
+{
+  "objects": {
+    "prusa_kload": ["loaded_filament", "state", "happy_hare_active"]
+  }
+}
+```
 
 ### State Values
 

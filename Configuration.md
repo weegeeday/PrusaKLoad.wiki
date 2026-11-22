@@ -93,7 +93,17 @@ after_load_gcode:
 | `auto_load_on_insert` | bool | `True` | Opens the material picker automatically when filament is inserted while idle and `loaded_filament` is `None`. |
 | `clear_on_remove` | bool | `True` | Clears `loaded_filament` to `None` and saves state when filament is pulled out while idle. |
 | `check_on_print_start` | bool | `True` | Wraps `SDCARD_PRINT_FILE` to compare G-code material metadata against `loaded_filament`. |
+| `override_load_unload` | bool | `True` | Registers or safely wraps `LOAD_FILAMENT` and `UNLOAD_FILAMENT` on `klippy:ready` so KlipperScreen and dashboard buttons use PrusaKLoad without colliding with existing user macros. |
+| `happy_hare_compat` | bool | `True` | Auto-detects Happy Hare (`[mmu]`). Stands down while MMU is active and wakes up automatically in bypass (`gate == -2`) or disabled (`enabled == False`) mode. |
 | `state_file` | string | `~/printer_data/config/.prusa_kload_state.json` | File path (supports `~` expansion) for persistent JSON storage of the loaded material. |
+
+## Happy Hare (MMU) Compatibility
+
+When `happy_hare_compat: True` (the default) and a `[mmu]` section is present on the printer:
+
+- PrusaKLoad logs a startup notice in the Klipper console and exposes `happy_hare_detected: True` and `happy_hare_active` on `printer.prusa_kload`.
+- While Happy Hare is active (`enabled == True` and `gate != -2`), PrusaKLoad ignores sensor edges, skips JSON persistence, lets `SDCARD_PRINT_FILE` pass straight through to Happy Hare's own `MMU_START_CHECK`, forwards `LOAD_FILAMENT` and `UNLOAD_FILAMENT` to Happy Hare's original handlers, and blocks manual `PRUSA_KLOAD_LOAD`, `UNLOAD`, `SWAP`, `CHECK`, `SET_FILAMENT`, and `CLEAR_FILAMENT` commands with a console warning.
+- When you switch Happy Hare into bypass mode (`gate == -2`) or disable the MMU (`enabled == False`), PrusaKLoad automatically activates for single-spool loading, tracking, `LOAD_FILAMENT`/`UNLOAD_FILAMENT`, and pre-print mismatch checks.
 
 ## Full Starter Configuration
 
@@ -120,5 +130,7 @@ prompt_timeout: 300.0
 auto_load_on_insert: True
 clear_on_remove: True
 check_on_print_start: True
+override_load_unload: True
+happy_hare_compat: True
 state_file: ~/printer_data/config/.prusa_kload_state.json
 ```

@@ -12,25 +12,17 @@ No extra UI plugins or macros are required. PrusaKLoad emits standard Klipper `a
 
 | State | Dialog Title | Actions |
 |---|---|---|
-| `SELECT_MATERIAL` (load) | `PrusaKLoad: Select Filament` | One button per registered material (`PRUSA_KLOAD_LOAD MATERIAL=<NAME>`), plus `Cancel` |
-| `SELECT_MATERIAL` (unload) | `PrusaKLoad: Select Unload Material` | One button per registered material (`PRUSA_KLOAD_UNLOAD MATERIAL=<NAME>`), plus `Cancel` |
-| `SELECT_MATERIAL` (set) | `PrusaKLoad: Set Loaded Filament` | One button per registered material (`PRUSA_KLOAD_SET_FILAMENT MATERIAL=<NAME>`), plus `Clear (None)` and `Cancel` |
-| `CONFIRM_PURGE` | `PrusaKLoad: Purge Check (<MAT>)` | `Yes (Color Clear)`, `Purge More`, `Retry`, `Cancel` |
-| `MISMATCH_PROMPT` | `PrusaKLoad: Material Mismatch!` | `Swap Filament`, `Force Continue`, `Cancel Print` |
+| `SELECT_MATERIAL` (load) | `PrusaKLoad: Select Filament` | Material buttons in rows of 4 (`PRUSA_KLOAD_LOAD MATERIAL=<NAME>`), plus `Cancel` |
+| `SELECT_MATERIAL` (unload) | `PrusaKLoad: Select Unload Material` | Material buttons in rows of 4 (`PRUSA_KLOAD_UNLOAD MATERIAL=<NAME>`), plus `Cancel` |
+| `SELECT_MATERIAL` (set) | `PrusaKLoad: Set Loaded Filament` | Material buttons in rows of 4 (`PRUSA_KLOAD_SET_FILAMENT MATERIAL=<NAME>`), plus `Clear (None)` and `Cancel` |
+| `CONFIRM_PURGE` | `PrusaKLoad: Purge Check (<MAT>)` | Single row: `Yes`, `Purge More`, `Retry`; footer: `Cancel` |
+| `MISMATCH_PROMPT` | `PrusaKLoad: Material Mismatch!` | Single row: `Swap`, `Force`, `Cancel` |
 | `WAIT_REMOVE` | `PrusaKLoad: Remove Filament` | `Done` (`PRUSA_KLOAD_UNLOAD CONFIRM=1`) and `Cancel` |
 | `SWAP_WAIT_INSERT` | `PrusaKLoad: Insert <MAT>` | `Loaded / Continue` (`PRUSA_KLOAD_LOAD MATERIAL=<MAT>`) and `Cancel` |
 
-If you want one-click dashboard buttons in Mainsail or Fluidd, you can add short wrapper macros to `printer.cfg`:
+With `override_load_unload: True` (enabled by default), `LOAD_FILAMENT` and `UNLOAD_FILAMENT` are already registered automatically so KlipperScreen and existing macro buttons work without extra config. If you also want a one-click dashboard button to change the tracked material manually, add a short macro to `printer.cfg`:
 
 ```ini
-[gcode_macro LOAD_FILAMENT]
-gcode:
-    PRUSA_KLOAD_LOAD
-
-[gcode_macro UNLOAD_FILAMENT]
-gcode:
-    PRUSA_KLOAD_UNLOAD
-
 [gcode_macro SET_LOADED_FILAMENT]
 gcode:
     PRUSA_KLOAD_SET_FILAMENT
